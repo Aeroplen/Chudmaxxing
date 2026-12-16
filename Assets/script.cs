@@ -1,19 +1,32 @@
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 
 public class script : MonoBehaviour
 {
     public TMP_Text text_timer;
-    float timer = 0;
+    public Image targetImage;
+    public Sprite idleSprite;      // image 1
+    public Sprite activeSprite;    // image 2
+
+    float timer = 0f;
     bool timerrunning = false;
+
+    private void Start()
+    {
+        text_timer.text = FormatTime(0f);
+        targetImage.sprite = idleSprite;
+    }
 
     private void Update()
     {
-        //if (timerrunning)
-        //{
-            timer += Time.deltaTime;
-            text_timer.text = FormatTime(timer);
-        //}
+        if (!timerrunning) return;
+
+        timer += Time.deltaTime;
+        text_timer.text = FormatTime(timer);
+
+        // Image 2 for the first minute, then image 1
+        targetImage.sprite = timer < 60f ? activeSprite : idleSprite;
     }
 
     string FormatTime(float totalSeconds)
@@ -23,20 +36,12 @@ public class script : MonoBehaviour
         return string.Format("{0:00}:{1:00}", minutes, seconds);
     }
 
-    public void ResetTimer()
+    // Single button handler
+    public void OnButtonPress()
     {
         timer = 0f;
-        timerrunning = false;          // stop the timer on reset
-        text_timer.text = FormatTime(timer);
-    }
-
-    public void StartTimer()
-    {
         timerrunning = true;
-    }
-
-    public void StopTimer()
-    {
-        timerrunning = false;
+        text_timer.text = FormatTime(0f);
+        targetImage.sprite = activeSprite;
     }
 }
